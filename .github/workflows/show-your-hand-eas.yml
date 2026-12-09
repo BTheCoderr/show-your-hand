@@ -205,9 +205,6 @@ jobs:
           packager: npm
           token: ${{ secrets.EXPO_TOKEN }}
 
-      - name: Install workspace dependencies
-        run: npm ci
-
       - name: Install mobile dependencies
         working-directory: mobile
         run: npm ci
@@ -261,9 +258,6 @@ jobs:
             echo "::error::Unexpected Expo account; refusing to request a build."
             exit 1
           fi
-
-      - name: Install workspace dependencies
-        run: npm ci
 
       - name: Install mobile dependencies
         working-directory: mobile
