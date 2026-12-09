@@ -2,6 +2,10 @@
 
 Updated November 16, 2026. This is a working checklist and response draft, **not proof that Apple has accepted the app**.
 
+## December 9 evidence update
+
+Apple's October 14 processing notification and October 16 TestFlight beta approval confirm build 1.0.0 (5) existed, but it predates the November remediation. The latest EAS build, its source SHA, and App Store Connect selection still need direct verification. Do not record or submit build 5 on the assumption it includes later fixes. See RELEASE_CHECKLIST.md for source CI and hosting evidence. No new signed build, physical-device test, or recording is attested. Use the response below only after the remaining gates are satisfied.
+
 ## Submission and build identity — confirm before replying
 
 Apple's October 15, 2026 message requests a physical-device screen recording plus six written answers, in both the App Review reply and **App Review Information → Notes**. The historical repository notes mention builds 2, 3 and 4. More recent discussions mention build 5. **No current App Store Connect selected-build number or physical-device recording has been independently verified.** Do not quote any one build number until checking the actual binary selected in App Store Connect.
