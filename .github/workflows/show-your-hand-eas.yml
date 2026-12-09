@@ -155,7 +155,15 @@ jobs:
         run: |
           eas whoami
           eas project:info
-          eas build:list --platform ios --limit 10 --json --non-interactive
+          set -o pipefail
+          eas build:list --platform ios --limit 10 --json --non-interactive | node -e '
+            let input = "";
+            process.stdin.on("data", chunk => input += chunk);
+            process.stdin.on("end", () => {
+              const builds = JSON.parse(input);
+              console.log(JSON.stringify(builds.map(({id,status,gitCommitHash,appVersion,appBuildVersion,buildProfile,distribution,createdAt}) => ({id,status,gitCommitHash,appVersion,appBuildVersion,buildProfile,distribution,createdAt})), null, 2));
+            });
+          '
 
   build_preview:
     name: Request optional iOS preview on Expo EAS
