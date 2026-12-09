@@ -2,6 +2,16 @@
 
 Updated November 16, 2026. Scope: native iOS app branch `feature/mobile-expo-v0`. The browser app, App Store Connect submission, and production Supabase database are separate release surfaces.
 
+## December 9 release evidence update
+
+- Last confirmed Apple processing: version 1.0.0 build 5, October 14; TestFlight beta approval October 16. These notifications predate the November 16–17 fixes. Do not assume that signed binary contains the fixes. Current selected build and EAS source SHA remain unverified.
+- Audited native source: `1dd7bf8df45175b1c8e96e7685a7abeab71aebd2`. [Mobile CI](https://github.com/BTheCoderr/show-your-hand/actions/runs/44003875853) and [review preflight](https://github.com/BTheCoderr/show-your-hand/actions/runs/44003875867) passed November 17: engine/storage/RPC tests, Edge parity, web production bundle, native types, iOS and Android exports. Expo Doctor was not part of those checks. Changes after that SHA require fresh CI.
+- Netlify current published production commit inspected December 9: `4ca6bb7e7cd1008e36da008702746225aaab85ef`, deploy `6afbbcff38818e0a856aef63`, ready November 17. Feedback form is registered and site access protection is disabled. Rendered privacy/terms/support and form delivery still require verification.
+- Current production Supabase inspection returned permission denied. Restore authorized read access and verify health, two-argument create-room RPC, join/report/block/list/unblock RPCs and deployed game function before signing off. Do not run migrations or create test records without approval.
+- Use `check_expo_connection` on the updated manual workflow to obtain existing iOS build metadata (build ID, status, Git SHA, version, profile and date), then compare against App Store Connect. No build is initiated. If no compatible signed binary exists, request approval for exactly one production EAS build.
+- No physical device test, recording, new signed build or submission has been performed in this audit. Confirm moderation ownership, rights, App Store privacy labels and territories before submitting.
+- Preserve 70 cards and private 1v1. The public browser cannot substitute for a second native device.
+
 ## Non-negotiable release gates
 
 - [x] Apple review remediation PR #31 merged into `feature/mobile-expo-v0` as commit `052a66c70be3d80d112037b5f1ad87d6096e80db`.
