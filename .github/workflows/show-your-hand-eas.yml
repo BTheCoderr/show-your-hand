@@ -105,6 +105,9 @@ jobs:
       - name: Validate web production build
         run: npm run build
 
+      - name: Isolate native dependency tree from the separately built web app
+        run: mv node_modules "$RUNNER_TEMP/syh-web-node_modules"
+
       - name: Run Expo Doctor (no EAS build)
         working-directory: mobile
         run: npm run doctor
