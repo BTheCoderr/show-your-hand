@@ -45,6 +45,15 @@ jobs:
       - name: Confirm browser and Edge game source parity
         run: npm run check:edge-sync
 
+      # Temporary PR-only dependency lockfile generation. Remove after capturing and committing the lock.
+      - name: Generate SDK 58 compatible native dependency lock (candidate only)
+        if: github.event_name == 'pull_request'
+        working-directory: mobile
+        run: |
+          npm pkg set 'dependencies.expo=~58.1.2' 'dependencies.expo-constants=~58.0.16' 'dependencies.expo-dev-client=~58.0.22' 'dependencies.expo-haptics=~58.0.8' 'dependencies.expo-linking=~58.0.17' 'dependencies.expo-router=~58.0.35' 'dependencies.expo-secure-store=~58.0.4' 'dependencies.expo-splash-screen=~58.0.15' 'dependencies.react-native=0.88.2' 'dependencies.react-native-safe-area-context=~5.11.1' 'dependencies.react-native-screens=~4.31.0'
+          npm install --package-lock-only --ignore-scripts
+          node -e 'const fs=require("fs"); for(const name of ["package.json","package-lock.json"]){const data=fs.readFileSync(name).toString("base64");for(let i=0;i<data.length;i+=3000)console.log("SYH_LOCK "+name+" "+(i/3000)+" "+data.slice(i,i+3000));console.log("SYH_LOCK_END "+name+" "+data.length)}'
+
       - name: Install native dependencies (needed by mobile contract tests)
         working-directory: mobile
         run: npm ci
@@ -58,6 +67,9 @@ jobs:
       - name: Type-check native iOS
         working-directory: mobile
         run: npm run typecheck
+
+      - name: Isolate native dependency tree from the separately built web app
+        run: mv node_modules "$RUNNER_TEMP/syh-web-node_modules"
 
       - name: Run Expo Doctor (no EAS build)
         working-directory: mobile
