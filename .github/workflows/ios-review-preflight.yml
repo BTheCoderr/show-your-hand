@@ -59,6 +59,13 @@ jobs:
         working-directory: mobile
         run: npm run typecheck
 
+      - name: Isolate native dependency tree from the separately built web app
+        run: mv node_modules "$RUNNER_TEMP/syh-web-node_modules"
+
+      - name: Run Expo Doctor (no EAS build)
+        working-directory: mobile
+        run: npm run doctor
+
       - name: Export JavaScript for iOS (no signed build, no EAS credits)
         working-directory: mobile
         run: npx expo export --platform ios --output-dir dist-ios

@@ -95,12 +95,22 @@ jobs:
       - name: Confirm browser and Edge game sources match
         run: npm run check:edge-sync
 
-      - name: Run game, artwork, timer, and storage tests
-        run: npm test
-
       - name: Install mobile dependencies
         working-directory: mobile
         run: npm ci
+
+      - name: Run game, artwork, timer, storage and mobile contract tests
+        run: npm test
+
+      - name: Validate web production build
+        run: npm run build
+
+      - name: Isolate native dependency tree from the separately built web app
+        run: mv node_modules "$RUNNER_TEMP/syh-web-node_modules"
+
+      - name: Run Expo Doctor (no EAS build)
+        working-directory: mobile
+        run: npm run doctor
 
       - name: Type-check native iOS app
         working-directory: mobile
@@ -145,7 +155,18 @@ jobs:
 
       - name: Confirm the Expo account connection
         working-directory: mobile
-        run: eas whoami
+        run: |
+          eas whoami
+          eas project:info
+          set -o pipefail
+          eas build:list --platform ios --limit 10 --json --non-interactive | node -e '
+            let input = "";
+            process.stdin.on("data", chunk => input += chunk);
+            process.stdin.on("end", () => {
+              const builds = JSON.parse(input);
+              console.log(JSON.stringify(builds.map(({id,status,gitCommitHash,appVersion,appBuildVersion,buildProfile,distribution,createdAt}) => ({id,status,gitCommitHash,appVersion,appBuildVersion,buildProfile,distribution,createdAt})), null, 2));
+            });
+          '
 
   build_preview:
     name: Request optional iOS preview on Expo EAS
@@ -183,9 +204,6 @@ jobs:
           eas-version: latest
           packager: npm
           token: ${{ secrets.EXPO_TOKEN }}
-
-      - name: Install workspace dependencies
-        run: npm ci
 
       - name: Install mobile dependencies
         working-directory: mobile
@@ -240,9 +258,6 @@ jobs:
             echo "::error::Unexpected Expo account; refusing to request a build."
             exit 1
           fi
-
-      - name: Install workspace dependencies
-        run: npm ci
 
       - name: Install mobile dependencies
         working-directory: mobile
